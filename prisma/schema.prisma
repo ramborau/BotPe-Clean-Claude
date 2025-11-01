@@ -1,0 +1,480 @@
+// BotPe Clean - Multi-tenant Laundry Management System
+// Database Schema with PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// CORE TENANT & USER MODELS
+// ============================================================================
+
+model Tenant {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  domain    String?  @unique // For white-label
+  logo      String?
+  phone     String?
+  email     String?
+  address   String?
+  currency  String   @default("INR") // INR, USD, AED
+  timezone  String   @default("Asia/Kolkata")
+  status    String   @default("ACTIVE") // ACTIVE, SUSPENDED, CANCELLED
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  users         User[]
+  stores        Store[]
+  customers     Customer[]
+  services      Service[]
+  subscriptions Subscription[]
+  orders        Order[]
+  invoices      Invoice[]
+  expenses      Expense[]
+
+  @@map("tenants")
+}
+
+model User {
+  id                String    @id @default(cuid())
+  tenantId          String    @map("tenant_id")
+  email             String    @unique
+  emailVerified     Boolean   @default(false) @map("email_verified")
+  emailVerifiedAt   DateTime? @map("email_verified_at")
+  password          String
+  name              String
+  phone             String?
+  image             String?
+  role              String    @default("STAFF") // OWNER, ADMIN, STAFF, ACCOUNTANT, DELIVERY_DRIVER, VIEWER
+  status            String    @default("ACTIVE") // ACTIVE, INACTIVE, SUSPENDED
+  lastLoginAt       DateTime? @map("last_login_at")
+  twoFactorEnabled  Boolean   @default(false) @map("two_factor_enabled")
+  twoFactorSecret   String?   @map("two_factor_secret")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  tenant            Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  storeStaff        StoreStaff[]
+  orders            Order[]
+  deliveries        Delivery[]
+  sessions          Session[]
+  notifications     Notification[]
+  activityLogs      ActivityLog[]
+  createdExpenses   Expense[]           @relation("ExpenseCreatedBy")
+
+  @@index([tenantId])
+  @@index([email])
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+  @@map("sessions")
+}
+
+// ============================================================================
+// SUBSCRIPTION & BILLING
+// ============================================================================
+
+model Subscription {
+  id                String    @id @default(cuid())
+  tenantId          String    @map("tenant_id")
+  plan              String    // STARTER, GROWTH, SCALE, ENTERPRISE
+  status            String    @default("ACTIVE") // ACTIVE, PAST_DUE, CANCELLED, EXPIRED
+  currentPeriodStart DateTime @map("current_period_start")
+  currentPeriodEnd   DateTime @map("current_period_end")
+  cancelAtPeriodEnd  Boolean  @default(false) @map("cancel_at_period_end")
+  trialEndsAt       DateTime? @map("trial_ends_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("subscriptions")
+}
+
+// ============================================================================
+// STORE & STAFF
+// ============================================================================
+
+model Store {
+  id        String   @id @default(cuid())
+  tenantId  String   @map("tenant_id")
+  name      String
+  slug      String
+  phone     String?
+  email     String?
+  address   String?
+  city      String?
+  state     String?
+  pincode   String?
+  latitude  Float?
+  longitude Float?
+  status    String   @default("ACTIVE") // ACTIVE, INACTIVE
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  tenant     Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  staff      StoreStaff[]
+  orders     Order[]
+  inventory  Inventory[]
+  expenses   Expense[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId])
+  @@map("stores")
+}
+
+model StoreStaff {
+  id        String   @id @default(cuid())
+  storeId   String   @map("store_id")
+  userId    String   @map("user_id")
+  role      String   // MANAGER, STAFF, CASHIER, DRIVER
+  isDefault Boolean  @default(false) @map("is_default")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, userId])
+  @@index([storeId])
+  @@index([userId])
+  @@map("store_staff")
+}
+
+// ============================================================================
+// CUSTOMERS
+// ============================================================================
+
+model Customer {
+  id        String   @id @default(cuid())
+  tenantId  String   @map("tenant_id")
+  name      String
+  email     String?
+  phone     String
+  whatsapp  String?
+  address   String?
+  city      String?
+  pincode   String?
+  latitude  Float?
+  longitude Float?
+  notes     String?
+  status    String   @default("ACTIVE") // ACTIVE, INACTIVE, BLOCKED
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  orders     Order[]
+  addresses  Address[]
+
+  @@index([tenantId])
+  @@index([phone])
+  @@index([email])
+  @@map("customers")
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  customerId String   @map("customer_id")
+  label      String   // HOME, OFFICE, OTHER
+  address    String
+  city       String?
+  pincode    String?
+  latitude   Float?
+  longitude  Float?
+  isDefault  Boolean  @default(false) @map("is_default")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@map("addresses")
+}
+
+// ============================================================================
+// SERVICES & PRICING
+// ============================================================================
+
+model Service {
+  id          String   @id @default(cuid())
+  tenantId    String   @map("tenant_id")
+  name        String
+  description String?
+  category    String   // LAUNDRY, DRY_CLEANING, IRONING, ALTERATIONS, SPECIAL
+  unit        String   @default("PIECE") // PIECE, KG, SET
+  basePrice   Decimal  @map("base_price") @db.Decimal(10, 2)
+  minPrice    Decimal? @map("min_price") @db.Decimal(10, 2)
+  image       String?
+  turnaround  Int      @default(2) // Days
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+
+  @@index([tenantId])
+  @@index([category])
+  @@map("services")
+}
+
+// ============================================================================
+// ORDERS
+// ============================================================================
+
+model Order {
+  id              String    @id @default(cuid())
+  tenantId        String    @map("tenant_id")
+  storeId         String    @map("store_id")
+  customerId      String    @map("customer_id")
+  userId          String?   @map("user_id") // Staff who created order
+  orderNumber     String    @unique @map("order_number")
+  status          String    @default("PENDING") // PENDING, PROCESSING, READY, OUT_FOR_DELIVERY, DELIVERED, COMPLETED, CANCELLED
+  paymentStatus   String    @default("PENDING") @map("payment_status") // PENDING, PARTIAL, PAID, REFUNDED
+  subtotal        Decimal   @db.Decimal(10, 2)
+  tax             Decimal   @default(0) @db.Decimal(10, 2)
+  discount        Decimal   @default(0) @db.Decimal(10, 2)
+  deliveryCharge  Decimal   @default(0) @map("delivery_charge") @db.Decimal(10, 2)
+  total           Decimal   @db.Decimal(10, 2)
+  paidAmount      Decimal   @default(0) @map("paid_amount") @db.Decimal(10, 2)
+  notes           String?
+  pickupAddress   String?   @map("pickup_address")
+  deliveryAddress String?   @map("delivery_address")
+  pickupDate      DateTime? @map("pickup_date")
+  deliveryDate    DateTime? @map("delivery_date")
+  completedAt     DateTime? @map("completed_at")
+  cancelledAt     DateTime? @map("cancelled_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  tenant    Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  store     Store       @relation(fields: [storeId], references: [id])
+  customer  Customer    @relation(fields: [customerId], references: [id])
+  user      User?       @relation(fields: [userId], references: [id])
+  items     OrderItem[]
+  payments  Payment[]
+  delivery  Delivery?
+  invoice   Invoice?
+
+  @@index([tenantId])
+  @@index([storeId])
+  @@index([customerId])
+  @@index([orderNumber])
+  @@index([status])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id         String  @id @default(cuid())
+  orderId    String  @map("order_id")
+  serviceId  String  @map("service_id")
+  quantity   Int
+  unitPrice  Decimal @map("unit_price") @db.Decimal(10, 2)
+  total      Decimal @db.Decimal(10, 2)
+  notes      String?
+
+  // Relations
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  service Service @relation(fields: [serviceId], references: [id])
+
+  @@index([orderId])
+  @@index([serviceId])
+  @@map("order_items")
+}
+
+// ============================================================================
+// PAYMENTS
+// ============================================================================
+
+model Payment {
+  id              String    @id @default(cuid())
+  orderId         String    @map("order_id")
+  amount          Decimal   @db.Decimal(10, 2)
+  method          String    // CASH, CARD, UPI, WALLET, BANK_TRANSFER
+  status          String    @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED, REFUNDED
+  transactionId   String?   @map("transaction_id")
+  gatewayResponse Json?     @map("gateway_response")
+  notes           String?
+  paidAt          DateTime? @map("paid_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  // Relations
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([status])
+  @@map("payments")
+}
+
+// ============================================================================
+// DELIVERY
+// ============================================================================
+
+model Delivery {
+  id              String    @id @default(cuid())
+  orderId         String    @unique @map("order_id")
+  driverId        String?   @map("driver_id")
+  type            String    // PICKUP, DELIVERY, BOTH
+  status          String    @default("PENDING") // PENDING, ASSIGNED, PICKED_UP, IN_TRANSIT, DELIVERED, FAILED
+  pickupAddress   String?   @map("pickup_address")
+  deliveryAddress String?   @map("delivery_address")
+  scheduledAt     DateTime? @map("scheduled_at")
+  pickedUpAt      DateTime? @map("picked_up_at")
+  deliveredAt     DateTime? @map("delivered_at")
+  notes           String?
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  order  Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  driver User? @relation(fields: [driverId], references: [id])
+
+  @@index([orderId])
+  @@index([driverId])
+  @@index([status])
+  @@map("deliveries")
+}
+
+// ============================================================================
+// INVOICES
+// ============================================================================
+
+model Invoice {
+  id            String   @id @default(cuid())
+  tenantId      String   @map("tenant_id")
+  orderId       String   @unique @map("order_id")
+  invoiceNumber String   @unique @map("invoice_number")
+  subtotal      Decimal  @db.Decimal(10, 2)
+  tax           Decimal  @db.Decimal(10, 2)
+  discount      Decimal  @db.Decimal(10, 2)
+  total         Decimal  @db.Decimal(10, 2)
+  notes         String?
+  issuedAt      DateTime @default(now()) @map("issued_at")
+  dueDate       DateTime @map("due_date")
+  paidAt        DateTime? @map("paid_at")
+
+  // Relations
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order  Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([invoiceNumber])
+  @@map("invoices")
+}
+
+// ============================================================================
+// INVENTORY
+// ============================================================================
+
+model Inventory {
+  id        String   @id @default(cuid())
+  storeId   String   @map("store_id")
+  itemName  String   @map("item_name")
+  category  String   // DETERGENT, HANGER, POLY_BAG, TAG, OTHER
+  quantity  Int
+  unit      String   @default("PIECE") // PIECE, KG, LITER, BOX
+  minStock  Int      @default(0) @map("min_stock")
+  notes     String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId])
+  @@map("inventory")
+}
+
+// ============================================================================
+// EXPENSES
+// ============================================================================
+
+model Expense {
+  id          String   @id @default(cuid())
+  tenantId    String   @map("tenant_id")
+  storeId     String?  @map("store_id")
+  category    String   // RENT, UTILITIES, SALARY, SUPPLIES, MAINTENANCE, OTHER
+  amount      Decimal  @db.Decimal(10, 2)
+  description String
+  paidBy      String?  @map("paid_by") // User ID
+  paidAt      DateTime @map("paid_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  // Relations
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  store     Store? @relation(fields: [storeId], references: [id])
+  createdBy User?  @relation("ExpenseCreatedBy", fields: [paidBy], references: [id])
+
+  @@index([tenantId])
+  @@index([storeId])
+  @@map("expenses")
+}
+
+// ============================================================================
+// NOTIFICATIONS & ACTIVITY
+// ============================================================================
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  type      String    // ORDER_UPDATE, PAYMENT_RECEIVED, DELIVERY_UPDATE, SYSTEM_ALERT
+  title     String
+  message   String
+  data      Json?
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([readAt])
+  @@map("notifications")
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?  @map("user_id")
+  action    String   // CREATE, UPDATE, DELETE, LOGIN, LOGOUT
+  entity    String   // ORDER, CUSTOMER, PAYMENT, etc.
+  entityId  String?  @map("entity_id")
+  details   Json?
+  ipAddress String?  @map("ip_address")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("activity_logs")
+}

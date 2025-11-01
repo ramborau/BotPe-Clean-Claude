@@ -45,23 +45,50 @@ cd botpe-clean-app
 npm install
 ```
 
-3. Set up environment variables:
+3. **Set up PostgreSQL database:**
+
+   **Option A - Local PostgreSQL (Recommended):**
+   ```bash
+   # macOS
+   brew install postgresql@16
+   brew services start postgresql@16
+   createdb botpe_clean
+
+   # Linux
+   sudo apt install postgresql
+   sudo -u postgres createdb botpe_clean
+   ```
+
+   **Option B - Cloud Database (Easier):**
+   - Sign up at https://neon.tech (free tier)
+   - Create new project
+   - Copy connection string
+
+4. Set up environment variables:
 ```bash
 cp .env.example .env
+# Edit .env and update DATABASE_URL with your connection string
 ```
 
-4. Initialize the database:
+5. Initialize the database:
 ```bash
-npx prisma generate
-npx prisma migrate dev
+npm run db:generate      # Generate Prisma Client
+npm run db:migrate       # Create database tables
+npm run db:seed          # Load demo data
 ```
 
-5. Run the development server:
+6. Run the development server:
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the application.
+7. Open [http://localhost:3000](http://localhost:3000) and login:
+```
+Email: owner@demolaundry.com
+Password: password123
+```
+
+📚 **Detailed database setup:** See [DATABASE-SETUP.md](./DATABASE-SETUP.md)
 
 ## Project Structure
 
