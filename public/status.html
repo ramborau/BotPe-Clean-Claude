@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BotPe Clean - Project Status Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00c307;
+            --primary-dark: #00a006;
+            --secondary: #64748b;
+            --accent: #f97316;
+            --background: #ffffff;
+            --foreground: #0f172a;
+            --card: #ffffff;
+            --card-foreground: #0f172a;
+            --border: #e2e8f0;
+            --muted: #f8fafc;
+            --muted-foreground: #64748b;
+            --success: #00c307;
+            --warning: #f97316;
+            --error: #ef4444;
+            --radius: 0.5rem;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            color: var(--foreground);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--foreground);
+            margin-bottom: 0.5rem;
+        }
+
+        .brand-accent {
+            color: var(--primary);
+        }
+
+        .subtitle {
+            font-size: 1.125rem;
+            color: var(--muted-foreground);
+            font-weight: 400;
+        }
+
+        .meta-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background: var(--muted);
+            border-radius: calc(var(--radius) - 2px);
+        }
+
+        .meta-label {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+            font-weight: 500;
+        }
+
+        .meta-value {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--foreground);
+        }
+
+        .overview-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 195, 7, 0.1);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--foreground);
+        }
+
+        .stat-value.primary {
+            color: var(--primary);
+        }
+
+        .stat-value.warning {
+            color: var(--warning);
+        }
+
+        .stat-value.success {
+            color: var(--success);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: var(--muted);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border-radius: 999px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+            margin-top: 0.5rem;
+        }
+
+        .phases-container {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .phase-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+        }
+
+        .phase-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .phase-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--foreground);
+        }
+
+        .phase-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: calc(var(--radius) - 2px);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .phase-status.completed {
+            background: rgba(0, 195, 7, 0.1);
+            color: var(--success);
+        }
+
+        .phase-status.in-progress {
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--warning);
+        }
+
+        .phase-status.pending {
+            background: rgba(100, 116, 139, 0.1);
+            color: var(--secondary);
+        }
+
+        .tasks-grid {
+            display: grid;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--muted);
+            border-radius: calc(var(--radius) - 2px);
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .task-item:hover {
+            background: rgba(0, 195, 7, 0.05);
+            border-left-color: var(--primary);
+        }
+
+        .task-item.completed {
+            border-left-color: var(--success);
+        }
+
+        .task-item.in-progress {
+            border-left-color: var(--warning);
+        }
+
+        .task-item.pending {
+            border-left-color: var(--secondary);
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .task-checkbox.completed {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .task-checkbox.completed::after {
+            content: '✓';
+            color: white;
+            font-size: 0.875rem;
+            font-weight: 700;
+        }
+
+        .task-checkbox.in-progress {
+            background: var(--warning);
+            border-color: var(--warning);
+        }
+
+        .task-checkbox.in-progress::after {
+            content: '●';
+            color: white;
+            font-size: 0.5rem;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-name {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--foreground);
+            margin-bottom: 0.25rem;
+        }
+
+        .task-description {
+            font-size: 0.8125rem;
+            color: var(--muted-foreground);
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .task-tag {
+            font-size: 0.75rem;
+            padding: 0.125rem 0.5rem;
+            border-radius: calc(var(--radius) - 4px);
+            background: var(--muted);
+            color: var(--muted-foreground);
+        }
+
+        .task-priority {
+            font-size: 0.75rem;
+            padding: 0.125rem 0.5rem;
+            border-radius: calc(var(--radius) - 4px);
+            font-weight: 600;
+        }
+
+        .task-priority.critical {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+        }
+
+        .task-priority.high {
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--warning);
+        }
+
+        .task-priority.medium {
+            background: rgba(0, 195, 7, 0.1);
+            color: var(--success);
+        }
+
+        .task-priority.low {
+            background: rgba(100, 116, 139, 0.1);
+            color: var(--secondary);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--muted-foreground);
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        .last-updated {
+            text-align: center;
+            color: var(--muted-foreground);
+            font-size: 0.875rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .refresh-indicator {
+            display: inline-block;
+            margin-left: 0.5rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem 0.5rem;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            .overview-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .meta-info {
+                grid-template-columns: 1fr;
+            }
+
+            .task-meta {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><span class="brand-accent">BotPe Clean</span> Development Status</h1>
+            <p class="subtitle">Real-time project tracking dashboard</p>
+            <div class="meta-info" id="metaInfo">
+                <div class="meta-item">
+                    <span class="meta-label">Version:</span>
+                    <span class="meta-value" id="projectVersion">Loading...</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Repository:</span>
+                    <span class="meta-value" id="projectRepo">Loading...</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Last Updated:</span>
+                    <span class="meta-value" id="lastUpdated">Loading...</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="overview-stats" id="overviewStats">
+            <div class="stat-card">
+                <div class="stat-label">Overall Progress</div>
+                <div class="stat-value primary" id="overallProgress">0%</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="overallProgressBar" style="width: 0%"></div>
+                </div>
+                <div class="progress-text" id="tasksSummary">0 of 0 tasks completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Completed Tasks</div>
+                <div class="stat-value success" id="completedTasks">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">In Progress</div>
+                <div class="stat-value warning" id="inProgressTasks">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pending Tasks</div>
+                <div class="stat-value" id="pendingTasks">0</div>
+            </div>
+        </div>
+
+        <div class="phases-container" id="phasesContainer">
+            <div class="loading">Loading project status...</div>
+        </div>
+
+        <div class="last-updated">
+            Auto-refresh enabled <span class="refresh-indicator">●</span>
+            <br>
+            <small>Dashboard updates every 30 seconds</small>
+        </div>
+    </div>
+
+    <script>
+        let refreshInterval;
+
+        async function loadProjectStatus() {
+            try {
+                const response = await fetch('/TASKS-STATUS.JSON');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                renderDashboard(data);
+            } catch (error) {
+                console.error('Error loading project status:', error);
+                document.getElementById('phasesContainer').innerHTML = `
+                    <div class="error">
+                        <strong>Error loading project status:</strong><br>
+                        ${error.message}<br>
+                        <small>Make sure TASKS-STATUS.JSON is in the public directory.</small>
+                    </div>
+                `;
+            }
+        }
+
+        function renderDashboard(data) {
+            // Update metadata
+            document.getElementById('projectVersion').textContent = data.project.version;
+            document.getElementById('projectRepo').innerHTML = `<a href="${data.project.repository}" target="_blank" style="color: var(--primary); text-decoration: none;">GitHub</a>`;
+            document.getElementById('lastUpdated').textContent = new Date(data.metadata.lastUpdated).toLocaleString();
+
+            // Update overview stats
+            document.getElementById('overallProgress').textContent = `${data.metadata.overallProgress}%`;
+            document.getElementById('overallProgressBar').style.width = `${data.metadata.overallProgress}%`;
+            document.getElementById('completedTasks').textContent = data.metadata.completedTasks;
+            document.getElementById('inProgressTasks').textContent = data.metadata.inProgressTasks;
+            document.getElementById('pendingTasks').textContent = data.metadata.pendingTasks;
+            document.getElementById('tasksSummary').textContent = `${data.metadata.completedTasks} of ${data.metadata.totalTasks} tasks completed`;
+
+            // Render phases
+            const phasesContainer = document.getElementById('phasesContainer');
+            phasesContainer.innerHTML = data.phases.map(phase => `
+                <div class="phase-card">
+                    <div class="phase-header">
+                        <h2 class="phase-title">${phase.name}</h2>
+                        <span class="phase-status ${phase.status}">${phase.status.replace('-', ' ')}</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: ${phase.progress}%"></div>
+                    </div>
+                    <div class="progress-text">${phase.progress}% complete</div>
+                    <div class="tasks-grid">
+                        ${phase.tasks.map(task => `
+                            <div class="task-item ${task.status}">
+                                <div class="task-checkbox ${task.status}"></div>
+                                <div class="task-content">
+                                    <div class="task-name">${task.name}</div>
+                                    <div class="task-description">${task.description}</div>
+                                    <div class="task-meta">
+                                        <span class="task-priority ${task.priority}">${task.priority}</span>
+                                        <span class="task-tag">⏱ ${task.estimatedHours}h</span>
+                                        ${task.assignee ? `<span class="task-tag">👤 ${task.assignee}</span>` : ''}
+                                        ${task.tags.map(tag => `<span class="task-tag">#${tag}</span>`).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initial load
+        loadProjectStatus();
+
+        // Auto-refresh every 30 seconds
+        refreshInterval = setInterval(loadProjectStatus, 30000);
+
+        // Refresh on page visibility change
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                loadProjectStatus();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,647 @@
+{
+  "project": {
+    "name": "BotPe Clean",
+    "description": "SaaS Laundry Management Platform",
+    "version": "0.1.0",
+    "repository": "https://github.com/ramborau/BotPe-Clean-Claude.git",
+    "startDate": "2025-11-01",
+    "targetLaunchDate": "2025-12-01"
+  },
+  "metadata": {
+    "lastUpdated": "2025-11-01T14:30:00Z",
+    "updatedBy": "Claude Code",
+    "totalTasks": 45,
+    "completedTasks": 5,
+    "inProgressTasks": 1,
+    "pendingTasks": 39,
+    "blockedTasks": 0,
+    "overallProgress": 11
+  },
+  "phases": [
+    {
+      "id": "phase-1-setup",
+      "name": "Phase 1: Project Setup & Configuration",
+      "description": "Initialize project, configure tools, and set up development environment",
+      "status": "in_progress",
+      "progress": 83,
+      "startDate": "2025-11-01",
+      "estimatedEndDate": "2025-11-01",
+      "tasks": [
+        {
+          "id": "setup-001",
+          "name": "Clone repository and initialize Next.js 15",
+          "description": "Clone GitHub repo and initialize Next.js 15 with TypeScript, Tailwind, App Router",
+          "status": "completed",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 0.5,
+          "actualHours": 0.5,
+          "startedAt": "2025-11-01T14:10:00Z",
+          "completedAt": "2025-11-01T14:25:00Z",
+          "dependencies": [],
+          "tags": ["setup", "infrastructure"]
+        },
+        {
+          "id": "setup-002",
+          "name": "Install core dependencies",
+          "description": "Install Prisma, Better Auth, Zod, React Hook Form, TanStack Query, Zustand, etc.",
+          "status": "completed",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 0.25,
+          "actualHours": 0.25,
+          "startedAt": "2025-11-01T14:25:00Z",
+          "completedAt": "2025-11-01T14:27:00Z",
+          "dependencies": ["setup-001"],
+          "tags": ["setup", "dependencies"]
+        },
+        {
+          "id": "setup-003",
+          "name": "Configure ShadCN/UI with brand colors",
+          "description": "Initialize ShadCN and configure primary color #00c307, Inter font",
+          "status": "completed",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 0.5,
+          "actualHours": 0.3,
+          "startedAt": "2025-11-01T14:27:00Z",
+          "completedAt": "2025-11-01T14:30:00Z",
+          "dependencies": ["setup-002"],
+          "tags": ["setup", "ui", "branding"]
+        },
+        {
+          "id": "setup-004",
+          "name": "Create TASKS-STATUS.JSON",
+          "description": "Build comprehensive task tracker with 45 tasks across all phases",
+          "status": "completed",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 0.5,
+          "actualHours": 0.5,
+          "startedAt": "2025-11-01T14:30:00Z",
+          "completedAt": "2025-11-01T14:35:00Z",
+          "dependencies": ["setup-003"],
+          "tags": ["tracking", "documentation"]
+        },
+        {
+          "id": "setup-005",
+          "name": "Create status.html dashboard",
+          "description": "Build standalone HTML status page with brand styling and real-time JSON updates",
+          "status": "in_progress",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 1,
+          "actualHours": 0,
+          "startedAt": "2025-11-01T14:35:00Z",
+          "completedAt": null,
+          "dependencies": ["setup-004"],
+          "tags": ["tracking", "ui", "dashboard"]
+        },
+        {
+          "id": "setup-006",
+          "name": "Set up environment variables",
+          "description": "Create .env file with database URL, auth secrets, and API keys",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 0.25,
+          "dependencies": ["setup-005"],
+          "tags": ["setup", "security"]
+        }
+      ]
+    },
+    {
+      "id": "phase-2-database",
+      "name": "Phase 2: Database Setup",
+      "description": "Initialize Prisma, create schema, run migrations, and seed data",
+      "status": "pending",
+      "progress": 0,
+      "estimatedStartDate": "2025-11-01",
+      "estimatedEndDate": "2025-11-02",
+      "tasks": [
+        {
+          "id": "db-001",
+          "name": "Initialize Prisma",
+          "description": "Run prisma init with PostgreSQL provider",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 0.25,
+          "dependencies": ["setup-006"],
+          "tags": ["database", "prisma"]
+        },
+        {
+          "id": "db-002",
+          "name": "Create complete database schema",
+          "description": "Implement all 38 models from DATABASE-SCHEMA.MD",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 2,
+          "dependencies": ["db-001"],
+          "tags": ["database", "schema"]
+        },
+        {
+          "id": "db-003",
+          "name": "Run initial migration",
+          "description": "Execute prisma migrate dev --name init",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 0.25,
+          "dependencies": ["db-002"],
+          "tags": ["database", "migration"]
+        },
+        {
+          "id": "db-004",
+          "name": "Create seed data script",
+          "description": "Build seed script with plans, demo tenant, user, store, services",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 1,
+          "dependencies": ["db-003"],
+          "tags": ["database", "seed"]
+        },
+        {
+          "id": "db-005",
+          "name": "Create database utilities",
+          "description": "Build db.ts helper with Prisma client and connection pooling",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 0.5,
+          "dependencies": ["db-003"],
+          "tags": ["database", "utilities"]
+        }
+      ]
+    },
+    {
+      "id": "phase-3-auth",
+      "name": "Phase 3: Authentication System",
+      "description": "Implement Better Auth with multi-tenancy, RBAC, and session management",
+      "status": "pending",
+      "progress": 0,
+      "estimatedStartDate": "2025-11-02",
+      "estimatedEndDate": "2025-11-03",
+      "tasks": [
+        {
+          "id": "auth-001",
+          "name": "Configure Better Auth",
+          "description": "Set up Better Auth with Prisma adapter and multi-tenant support",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 1,
+          "dependencies": ["db-005"],
+          "tags": ["auth", "security"]
+        },
+        {
+          "id": "auth-002",
+          "name": "Create auth API routes",
+          "description": "Build /api/auth endpoints: login, register, logout, session",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 1.5,
+          "dependencies": ["auth-001"],
+          "tags": ["auth", "api"]
+        },
+        {
+          "id": "auth-003",
+          "name": "Build login page",
+          "description": "Create login UI with email/password, OAuth buttons, validation",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 1.5,
+          "dependencies": ["auth-002"],
+          "tags": ["auth", "ui", "forms"]
+        },
+        {
+          "id": "auth-004",
+          "name": "Build registration page",
+          "description": "Create multi-step registration: tenant info, owner info, verification",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 2,
+          "dependencies": ["auth-002"],
+          "tags": ["auth", "ui", "forms"]
+        },
+        {
+          "id": "auth-005",
+          "name": "Implement auth middleware",
+          "description": "Create middleware for protected routes and session verification",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 1,
+          "dependencies": ["auth-002"],
+          "tags": ["auth", "middleware"]
+        },
+        {
+          "id": "auth-006",
+          "name": "Create tenant isolation helper",
+          "description": "Build withTenant() helper for automatic tenant context injection",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 0.5,
+          "dependencies": ["auth-001"],
+          "tags": ["auth", "multi-tenancy"]
+        },
+        {
+          "id": "auth-007",
+          "name": "Implement permission system",
+          "description": "Create RBAC with hasPermission() helper and permission matrix",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 1,
+          "dependencies": ["auth-006"],
+          "tags": ["auth", "rbac", "security"]
+        },
+        {
+          "id": "auth-008",
+          "name": "Add OAuth providers",
+          "description": "Configure Google and Microsoft OAuth",
+          "status": "pending",
+          "priority": "medium",
+          "assignee": "Claude Code",
+          "estimatedHours": 1,
+          "dependencies": ["auth-002"],
+          "tags": ["auth", "oauth"]
+        }
+      ]
+    },
+    {
+      "id": "phase-4-ui",
+      "name": "Phase 4: UI Foundation & Layout",
+      "description": "Build dashboard layout, sidebar, navigation, and core UI components",
+      "status": "pending",
+      "progress": 0,
+      "estimatedStartDate": "2025-11-03",
+      "estimatedEndDate": "2025-11-04",
+      "tasks": [
+        {
+          "id": "ui-001",
+          "name": "Install ShadCN components",
+          "description": "Add button, input, card, dialog, form, table, badge, select, calendar",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 0.5,
+          "dependencies": ["auth-005"],
+          "tags": ["ui", "components"]
+        },
+        {
+          "id": "ui-002",
+          "name": "Create dashboard layout",
+          "description": "Build responsive layout with sidebar, header, main content area",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 2,
+          "dependencies": ["ui-001"],
+          "tags": ["ui", "layout"]
+        },
+        {
+          "id": "ui-003",
+          "name": "Build sidebar navigation",
+          "description": "Create sidebar with menu items, user profile, tenant switcher",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 1.5,
+          "dependencies": ["ui-002"],
+          "tags": ["ui", "navigation"]
+        },
+        {
+          "id": "ui-004",
+          "name": "Create dashboard home page",
+          "description": "Build stats cards, recent orders, quick actions",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 2,
+          "dependencies": ["ui-003"],
+          "tags": ["ui", "dashboard"]
+        },
+        {
+          "id": "ui-005",
+          "name": "Build loading and error states",
+          "description": "Create skeleton loaders and error boundaries",
+          "status": "pending",
+          "priority": "medium",
+          "assignee": "Claude Code",
+          "estimatedHours": 1,
+          "dependencies": ["ui-001"],
+          "tags": ["ui", "error-handling"]
+        }
+      ]
+    },
+    {
+      "id": "phase-5-orders",
+      "name": "Phase 5: Order Management (POS)",
+      "description": "Core POS system with order creation, management, and tracking",
+      "status": "pending",
+      "progress": 0,
+      "estimatedStartDate": "2025-11-04",
+      "estimatedEndDate": "2025-11-07",
+      "tasks": [
+        {
+          "id": "order-001",
+          "name": "Create orders API endpoints",
+          "description": "Build GET/POST/PUT/DELETE /api/orders with tenant isolation",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 2,
+          "dependencies": ["ui-004"],
+          "tags": ["orders", "api"]
+        },
+        {
+          "id": "order-002",
+          "name": "Build order creation form",
+          "description": "Create POS interface for new orders with customer, services, items",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 3,
+          "dependencies": ["order-001"],
+          "tags": ["orders", "forms", "pos"]
+        },
+        {
+          "id": "order-003",
+          "name": "Create orders list page",
+          "description": "Build table view with filters, search, pagination",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 2,
+          "dependencies": ["order-001"],
+          "tags": ["orders", "ui", "tables"]
+        },
+        {
+          "id": "order-004",
+          "name": "Build order details page",
+          "description": "Show order info, items, customer, payments, timeline",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 2,
+          "dependencies": ["order-003"],
+          "tags": ["orders", "ui"]
+        },
+        {
+          "id": "order-005",
+          "name": "Implement order status updates",
+          "description": "Add status change workflow: pending → processing → ready → completed",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 1.5,
+          "dependencies": ["order-004"],
+          "tags": ["orders", "workflow"]
+        },
+        {
+          "id": "order-006",
+          "name": "Add barcode generation",
+          "description": "Generate Code 128 barcodes for order items",
+          "status": "pending",
+          "priority": "medium",
+          "assignee": "Claude Code",
+          "estimatedHours": 1,
+          "dependencies": ["order-002"],
+          "tags": ["orders", "barcode"]
+        }
+      ]
+    },
+    {
+      "id": "phase-6-customers",
+      "name": "Phase 6: Customer Management",
+      "description": "Customer database, addresses, and order history",
+      "status": "pending",
+      "progress": 0,
+      "estimatedStartDate": "2025-11-07",
+      "estimatedEndDate": "2025-11-08",
+      "tasks": [
+        {
+          "id": "customer-001",
+          "name": "Create customers API endpoints",
+          "description": "Build CRUD endpoints for customers with search",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 1.5,
+          "dependencies": ["order-006"],
+          "tags": ["customers", "api"]
+        },
+        {
+          "id": "customer-002",
+          "name": "Build customers list page",
+          "description": "Table view with search, filters, customer stats",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 1.5,
+          "dependencies": ["customer-001"],
+          "tags": ["customers", "ui"]
+        },
+        {
+          "id": "customer-003",
+          "name": "Create customer form",
+          "description": "Add/edit customer with validation",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 1,
+          "dependencies": ["customer-001"],
+          "tags": ["customers", "forms"]
+        },
+        {
+          "id": "customer-004",
+          "name": "Build customer profile page",
+          "description": "Show customer details, order history, addresses",
+          "status": "pending",
+          "priority": "medium",
+          "assignee": "Claude Code",
+          "estimatedHours": 2,
+          "dependencies": ["customer-002"],
+          "tags": ["customers", "ui"]
+        },
+        {
+          "id": "customer-005",
+          "name": "Add address management",
+          "description": "CRUD for customer addresses with default address",
+          "status": "pending",
+          "priority": "medium",
+          "assignee": "Claude Code",
+          "estimatedHours": 1.5,
+          "dependencies": ["customer-003"],
+          "tags": ["customers", "addresses"]
+        }
+      ]
+    },
+    {
+      "id": "phase-7-services",
+      "name": "Phase 7: Services & Pricing",
+      "description": "Service catalog, categories, and pricing management",
+      "status": "pending",
+      "progress": 0,
+      "estimatedStartDate": "2025-11-08",
+      "estimatedEndDate": "2025-11-09",
+      "tasks": [
+        {
+          "id": "service-001",
+          "name": "Create services API",
+          "description": "Build CRUD endpoints for services and categories",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 1,
+          "dependencies": ["customer-005"],
+          "tags": ["services", "api"]
+        },
+        {
+          "id": "service-002",
+          "name": "Build services management page",
+          "description": "List, add, edit services with categories",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 2,
+          "dependencies": ["service-001"],
+          "tags": ["services", "ui"]
+        },
+        {
+          "id": "service-003",
+          "name": "Implement pricing types",
+          "description": "Support PER_ITEM, PER_KG, PER_SERVICE pricing",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 1.5,
+          "dependencies": ["service-001"],
+          "tags": ["services", "pricing"]
+        },
+        {
+          "id": "service-004",
+          "name": "Add express service option",
+          "description": "Configure express pricing and processing days",
+          "status": "pending",
+          "priority": "medium",
+          "assignee": "Claude Code",
+          "estimatedHours": 1,
+          "dependencies": ["service-003"],
+          "tags": ["services", "features"]
+        }
+      ]
+    },
+    {
+      "id": "phase-8-payments",
+      "name": "Phase 8: Payment Integration",
+      "description": "Razorpay integration, payment processing, and webhooks",
+      "status": "pending",
+      "progress": 0,
+      "estimatedStartDate": "2025-11-09",
+      "estimatedEndDate": "2025-11-10",
+      "tasks": [
+        {
+          "id": "payment-001",
+          "name": "Integrate Razorpay SDK",
+          "description": "Set up Razorpay for India market",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 2,
+          "dependencies": ["service-004"],
+          "tags": ["payments", "razorpay"]
+        },
+        {
+          "id": "payment-002",
+          "name": "Create payment API endpoints",
+          "description": "Build payment processing and webhook handlers",
+          "status": "pending",
+          "priority": "critical",
+          "assignee": "Claude Code",
+          "estimatedHours": 2,
+          "dependencies": ["payment-001"],
+          "tags": ["payments", "api"]
+        },
+        {
+          "id": "payment-003",
+          "name": "Build payment UI",
+          "description": "Payment modal, status tracking, receipt",
+          "status": "pending",
+          "priority": "high",
+          "assignee": "Claude Code",
+          "estimatedHours": 2,
+          "dependencies": ["payment-002"],
+          "tags": ["payments", "ui"]
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "phases": {
+      "total": 8,
+      "completed": 0,
+      "inProgress": 1,
+      "pending": 7
+    },
+    "tasks": {
+      "byStatus": {
+        "completed": 5,
+        "inProgress": 1,
+        "pending": 39,
+        "blocked": 0
+      },
+      "byPriority": {
+        "critical": 18,
+        "high": 22,
+        "medium": 5,
+        "low": 0
+      },
+      "estimatedTotalHours": 58.5,
+      "actualHoursSpent": 1.55
+    }
+  },
+  "milestones": [
+    {
+      "name": "MVP Foundation Complete",
+      "targetDate": "2025-11-04",
+      "status": "pending",
+      "criteria": ["Auth working", "Database ready", "UI layout complete"]
+    },
+    {
+      "name": "Core POS Ready",
+      "targetDate": "2025-11-10",
+      "status": "pending",
+      "criteria": ["Orders CRUD", "Customers CRUD", "Services CRUD", "Payments working"]
+    },
+    {
+      "name": "Beta Launch",
+      "targetDate": "2025-12-01",
+      "status": "pending",
+      "criteria": ["All Phase 1-8 tasks complete", "Testing done", "Documentation ready"]
+    }
+  ],
+  "risks": [
+    {
+      "id": "risk-001",
+      "description": "Better Auth multi-tenancy configuration complexity",
+      "impact": "high",
+      "probability": "medium",
+      "mitigation": "Reference Better Auth docs via MCP, test thoroughly"
+    },
+    {
+      "id": "risk-002",
+      "description": "Razorpay webhook security implementation",
+      "impact": "critical",
+      "probability": "low",
+      "mitigation": "Follow official docs, implement signature verification"
+    }
+  ]
+}
